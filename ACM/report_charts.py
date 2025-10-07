@@ -9,7 +9,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 
-FIG_DPI = 130
+FIG_DPI = 120
 FUSED_TAU = 0.70  # threshold line for anomaly marking
 
 # ---------- Utility helpers ----------
@@ -254,3 +254,23 @@ def raw_tag_panels(raw: pd.DataFrame, tags: List[str], events: Optional[pd.DataF
     axes[-1].set_xlabel("Time")
     fig.tight_layout()
     return _embed(fig)
+
+
+def events_timeline_strip(ts_index: pd.DatetimeIndex, events: Optional[pd.DataFrame]) -> str:
+    """Simple strip showing event spans across time.
+
+    ts_index: a datetime index covering the test window (e.g., resampled index)
+    events: DataFrame with Start/End
+    """
+    if ts_index is None or len(ts_index) == 0:
+        return ""
+    fig, ax = plt.subplots(figsize=(12, 1.6))
+    ax.set_yticks([])
+    if events is not None and not events.empty and {"Start","End"}.issubset(events.columns):
+        for ev in events.itertuples():
+            ax.axvspan(pd.to_datetime(ev.Start), pd.to_datetime(ev.End), color="#fde68a", alpha=0.6, lw=0)
+    ax.set_xlim(pd.to_datetime(ts_index.min()), pd.to_datetime(ts_index.max()))
+    ax.set_xlabel("Time"); ax.set_title("Events Timeline")
+    fig.tight_layout()
+    return _embed(fig)
+
