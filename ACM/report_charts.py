@@ -275,3 +275,43 @@ def events_timeline_strip(ts_index: pd.DatetimeIndex, events: Optional[pd.DataFr
     return _embed(fig)
 
 
+
+# ---- Clean overrides (ensure reliable definitions) ----
+
+def raw_tag_panels(raw: pd.DataFrame, tags: List[str], events: Optional[pd.DataFrame]=None, anomalies: Optional[pd.DatetimeIndex]=None, max_points: int = 1800) -> str:
+    """Multi-panel raw plots with event shading and optional anomaly markers.
+
+    - Each tag on its own axis (native scale)
+    - Amber spans for events
+    - Red vlines for anomalies (if provided)
+    """
+    if raw is None or raw.empty:
+        return ""
+    use_cols = [t for t in tags if t in raw.columns]
+    if not use_cols:
+        return ""
+    data = _sample(raw[use_cols].apply(pd.to_numeric, errors="coerce"), max_points)
+    ts = pd.to_datetime(data.index)
+    rows = len(use_cols)
+    fig, axes = plt.subplots(rows, 1, figsize=(13, max(2.2*rows, 4)), sharex=True)
+    fig.patch.set_facecolor('#111827')
+    if rows == 1:
+        axes = [axes]
+    for i, col in enumerate(use_cols):
+        ax = axes[i]
+        ax.set_facecolor('#0f172a')
+        y = data[col].astype(float)
+        ax.plot(ts, y.values, lw=1.4, color="#93c5fd")
+        if events is not None and not events.empty and {"Start","End"}.issubset(events.columns):
+            for ev in events.itertuples():
+                ax.axvspan(ev.Start, ev.End, color="#f59e0b", alpha=0.22)
+        if anomalies is not None and len(anomalies) > 0:
+            an = pd.to_datetime(anomalies)
+            mask = (an >= ts.min()) & (an <= ts.max())
+            for t in an[mask]:
+                ax.axvline(t, color="#ef4444", lw=0.8, alpha=0.7)
+        ax.grid(alpha=0.3, color="#334155")
+        ax.set_ylabel(col)
+    axes[-1].set_xlabel("Time")
+    fig.tight_layout()
+    return _embed(fig)

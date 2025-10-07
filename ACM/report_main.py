@@ -54,7 +54,8 @@ def _simple_stats(raw: pd.DataFrame, tags: List[str]) -> pd.DataFrame:
 
 def build_report():
     # Load data
-    resampled = _safe_read_csv(os.path.join(ART_DIR, "acm_resampled.csv"), index_col=0, parse_dates=True)\n    scored = _safe_read_csv(os.path.join(ART_DIR, "acm_scored_window.csv"), index_col=0, parse_dates=True)
+    resampled = _safe_read_csv(os.path.join(ART_DIR, "acm_resampled.csv"), index_col=0, parse_dates=True)
+    scored = _safe_read_csv(os.path.join(ART_DIR, "acm_scored_window.csv"), index_col=0, parse_dates=True)
     events = _safe_read_csv(os.path.join(ART_DIR, "acm_events.csv"), parse_dates=["Start","End"])
     drift = _safe_read_csv(os.path.join(ART_DIR, "acm_drift.csv"))
     equip = _safe_read_csv(os.path.join(ART_DIR, "acm_equipment_score.csv"))
@@ -96,7 +97,15 @@ def build_report():
         body += section("Events Timeline", chart(events_timeline_strip(idx, events)))
 
     # Simple raw panels and issues table
-    tags = _pick_top_variance_tags(resampled, 6)\n    if tags:\n        anom_idx = None\n        if scored is not None and not scored.empty and "FusedScore" in scored.columns:\n            try:\n                anom_idx = scored.index[scored["FusedScore"] >= float(FUSED_TAU)]\n            except Exception:\n                anom_idx = None\n        body += section("Simple Trends (Raw Test Data)", chart(raw_tag_panels(resampled, tags, events, anomalies=anom_idx)))
+    tags = _pick_top_variance_tags(resampled, 6)
+    if tags:
+        anom_idx = None
+        if scored is not None and not scored.empty and "FusedScore" in scored.columns:
+            try:
+                anom_idx = scored.index[scored["FusedScore"] >= float(FUSED_TAU)]
+            except Exception:
+                anom_idx = None
+        body += section("Simple Trends (Raw Test Data)", chart(raw_tag_panels(resampled, tags, events, anomalies=anom_idx)))
         stats = _simple_stats(resampled, tags)
         if not stats.empty:
             body += section("Simple Issues (Selected Tags)", table(list(stats.columns), stats.values.tolist()))
@@ -127,6 +136,8 @@ def build_report():
 
 if __name__ == "__main__":
     build_report()
+
+
 
 
 
