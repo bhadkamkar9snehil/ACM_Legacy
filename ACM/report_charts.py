@@ -52,7 +52,7 @@ def timeline(scored: pd.DataFrame,
     ax = axes[i]; i += 1
     ax.plot(ts2, use["FusedScore"].values, lw=1.4, label="FusedScore")
     ax.axhline(FUSED_TAU, color="gray", ls="--", lw=1.0)
-    ax.set_ylabel("Fused"); ax.grid(alpha=0.25)
+    ax.set_ylabel("Fused"); ax.grid(alpha=0.25, color="#e5e7eb")
 
     # Events shading
     if events is not None and not events.empty:
@@ -76,7 +76,7 @@ def timeline(scored: pd.DataFrame,
         for c in cols[1:]:
             ax.plot(ts2, use[c].values, lw=1.0, label=c)
         ax.legend(loc="upper right", fontsize=8)
-        ax.set_ylabel("Heads"); ax.grid(alpha=0.25)
+        ax.set_ylabel("Heads"); ax.grid(alpha=0.25, color="#e5e7eb")
 
     # Row 3 â€“ Regime ribbon
     if "Regime" in scored.columns:
@@ -129,7 +129,7 @@ def sampled_tags_with_marks(df: pd.DataFrame,
             ax.scatter(ts, mark, s=6, color="#f97316")
         if events is not None and not events.empty:
             for ev in events.itertuples():
-                ax.axvspan(ev.Start, ev.End, color="#f59e0b", alpha=0.12)
+                ax.axvspan(ev.Start, ev.End, color="#ffe8b3", alpha=0.25)
         ax.set_title(col, fontsize=9)
         ax.grid(alpha=0.15)
     for j in range(i+1, rows*3):
@@ -245,7 +245,7 @@ def raw_tag_panels(raw: pd.DataFrame, tags: List[str], events: Optional[pd.DataF
     for i, col in enumerate(use_cols):
         ax = axes[i]
         y = data[col].astype(float)
-        ax.plot(ts, y.values, lw=0.9, color="#2563eb", label="Actual")
+        ax.plot(ts, y.values, lw=1.2, color="#2563eb", label="Actual")
         if events is not None and not events.empty and {"Start","End"}.issubset(events.columns):
             for ev in events.itertuples():
                 ax.axvspan(ev.Start, ev.End, color="#fde68a", alpha=0.25)
@@ -273,4 +273,5 @@ def events_timeline_strip(ts_index: pd.DatetimeIndex, events: Optional[pd.DataFr
     ax.set_xlabel("Time"); ax.set_title("Events Timeline")
     fig.tight_layout()
     return _embed(fig)
+
 

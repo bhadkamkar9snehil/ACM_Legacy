@@ -1,4 +1,4 @@
-"""
+﻿"""
 report_main.py (rewritten)
 
 Simple, human-readable report focused on the test data itself.
@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from report_html import wrap_html, section, table, chart, kpi_grid
-from report_charts import raw_tag_panels, drift_bars, events_timeline_strip
+from report_charts import raw_tag_panels, drift_bars, events_timeline_strip, FUSED_TAU
 
 ART_DIR = os.environ.get("ACM_ART_DIR", r"C:\\Users\\bhadk\\Documents\\CPCL\\ACM\\acm_artifacts")
 TITLE = "Asset Condition Report"
@@ -54,7 +54,7 @@ def _simple_stats(raw: pd.DataFrame, tags: List[str]) -> pd.DataFrame:
 
 def build_report():
     # Load data
-    resampled = _safe_read_csv(os.path.join(ART_DIR, "acm_resampled.csv"), index_col=0, parse_dates=True)
+    resampled = _safe_read_csv(os.path.join(ART_DIR, "acm_resampled.csv"), index_col=0, parse_dates=True)\n    scored = _safe_read_csv(os.path.join(ART_DIR, "acm_scored_window.csv"), index_col=0, parse_dates=True)
     events = _safe_read_csv(os.path.join(ART_DIR, "acm_events.csv"), parse_dates=["Start","End"])
     drift = _safe_read_csv(os.path.join(ART_DIR, "acm_drift.csv"))
     equip = _safe_read_csv(os.path.join(ART_DIR, "acm_equipment_score.csv"))
@@ -96,9 +96,7 @@ def build_report():
         body += section("Events Timeline", chart(events_timeline_strip(idx, events)))
 
     # Simple raw panels and issues table
-    tags = _pick_top_variance_tags(resampled, 6)
-    if tags:
-        body += section("Simple Trends (Raw Test Data)", chart(raw_tag_panels(resampled, tags, events)))
+    tags = _pick_top_variance_tags(resampled, 6)\n    if tags:\n        anom_idx = None\n        if scored is not None and not scored.empty and "FusedScore" in scored.columns:\n            try:\n                anom_idx = scored.index[scored["FusedScore"] >= float(FUSED_TAU)]\n            except Exception:\n                anom_idx = None\n        body += section("Simple Trends (Raw Test Data)", chart(raw_tag_panels(resampled, tags, events, anomalies=anom_idx)))
         stats = _simple_stats(resampled, tags)
         if not stats.empty:
             body += section("Simple Issues (Selected Tags)", table(list(stats.columns), stats.values.tolist()))
@@ -129,4 +127,7 @@ def build_report():
 
 if __name__ == "__main__":
     build_report()
+
+
+
 
