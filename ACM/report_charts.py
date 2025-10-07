@@ -12,6 +12,34 @@ import matplotlib.dates as mdates
 FIG_DPI = 120
 FUSED_TAU = 0.70  # threshold line for anomaly marking
 
+# --- Unified theme (keep in sync with report_css.py) ---
+THEME = {
+    'fig_bg': '#111827',   # section card
+    'ax_bg':  '#0d1117',   # inner panel
+    'grid':   '#21262d',   # grid lines / borders
+    'text':   '#e8eaed',   # labels
+    'series': '#00d9ff',   # primary series
+    'event':  '#7c3aed',   # event shading
+    'anom':   '#ff4d4f',   # anomaly marks (red)
+    'accent': '#93c5fd',   # secondary
+}
+
+from matplotlib import rcParams as _rc
+_rc.update({
+    'figure.facecolor': THEME['fig_bg'],
+    'axes.facecolor':   THEME['ax_bg'],
+    'axes.edgecolor':   THEME['grid'],
+    'axes.labelcolor':  THEME['text'],
+    'xtick.color':      THEME['text'],
+    'ytick.color':      THEME['text'],
+    'grid.color':       THEME['grid'],
+    'savefig.facecolor':THEME['fig_bg'],
+    'savefig.edgecolor':THEME['fig_bg'],
+    'axes.grid': True,
+    'grid.alpha': 0.35,
+    'axes.titleweight': 'semibold',
+})
+
 # ---------- Utility helpers ----------
 
 def _embed(fig) -> str:
@@ -315,3 +343,4 @@ def raw_tag_panels(raw: pd.DataFrame, tags: List[str], events: Optional[pd.DataF
     axes[-1].set_xlabel("Time")
     fig.tight_layout()
     return _embed(fig)
+
